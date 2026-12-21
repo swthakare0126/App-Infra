@@ -30,10 +30,10 @@ stages:
       - task: Gitleaks@3
         displayName: Gitleaks
         inputs:
-          scanlocation: '$(Build.SourcesDirectory)/Env'
+          scanlocation: '$(Build.SourcesDirectory)/Env/Dev'
           configtype: 'default'
-          reportformat: 'sarif'
-          reportfolder: '$(Agent.TempDirectory)/Env'
+          reportformat: 'json'
+          reportfolder: 'C:\Users\Dell\Pipeline'
           reportname: 'secret'
 
     - job: terraform

@@ -1,6 +1,14 @@
 trigger: none
 pool: December-pool
 name: Infra pipeline
+parameters:
+  - name: konse env se pipline chalau?
+    type: string
+    default: Dev
+    values:
+      - Dev
+      - QA
+      - Prod
 stages: 
   - stage: Dev
     displayName: Dev Envirnment
@@ -30,7 +38,7 @@ stages:
 
     - job: terraform
       displayName: init, plan, validate
-      dependsOn: scaning
+      # dependsOn: scaning
       steps:
       - task: TerraformTask@5
         displayName: Init
@@ -55,13 +63,16 @@ stages:
           provider: 'azurerm'
           command: 'validate'
           workingDirectory: $(wd)
+  - stage: 
+    pool: server
+    jobs:
     - job: appoval
       displayName: approval
-      dependsOn: terraform
       steps:
       - task: ManualValidation@1
         inputs:
           notifyUsers: 'abc@xyz'
+
   
 
       

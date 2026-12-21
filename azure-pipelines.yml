@@ -4,12 +4,70 @@ name: Infra pipeline
 stages: 
   - stage: Dev
     displayName: Dev Envirnment
-
+    variables:
+      wd: '$(System.DefaultWorkingDirectory)/Env/Dev'      
     jobs:
     - job: scaning
       displayName: tfsec, trufllhog, terracost, tflint, gitleaks
       steps:
       - task: tfsec@1
+        displayName: TFsec
         inputs:
           version: 'v1.26.0'
+      - task: InfracostSetup@2
+        displayName: Infracost
+        inputs:
+          apiKey: 'ico-042XDZERX8JTg8cgGQDxaePtfD55Fvaf'
+          version: '0.10.x'
+      - task: Gitleaks@3
+        displayName: Gitleaks
+        inputs:
+          scanlocation: '$(Build.SourcesDirectory)/Env/Dev'
+          configtype: 'default'
+          reportformat: 'json'
+          reportfolder: '$(Agent.TempDirectory)/Env/Dev'
+          reportname: 'secret'
+
+    - job: terraform
+      displayName: init, plan, validate
+      dependsOn: scaning
+      steps:
+      - task: TerraformTask@5
+        displayName: Init
+        inputs:
+          provider: 'azurerm'
+          command: 'init'
+          workingDirectory: $(wd)
+          backendServiceArm: 'Dec-connection'
+          backendAzureRmResourceGroupName: 'application'
+          backendAzureRmStorageAccountName: 'learn0204'
+          backendAzureRmContainerName: 'tiffin'
+          backendAzureRmKey: 'infrastatefile'
+      - task: TerraformTask@5
+        displayName: plan
+        inputs:
+          provider: 'azurerm'
+          command: 'plan'
+          workingDirectory: $(wd)
+          environmentServiceNameAzureRM: 'Dec-connection'
+      - task: TerraformTask@5
+        inputs:
+          provider: 'azurerm'
+          command: 'validate'
+          workingDirectory: $(wd)
+    - job: appoval
+      displayName: approval
+      dependsOn: terraform
+      steps:
+      - task: ManualValidation@1
+        inputs:
+          notifyUsers: 'abc@xyz'
+  
+
+      
+
+
+        
+
+    
       
